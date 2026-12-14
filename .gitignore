@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.hallmark/
+test-results/
+# Course hand-in stays in its own archive
+docs/

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#020302">
+  <title>silence.wav</title>
+  <meta name="description" content="чем громче включаешь, тем тише вокруг. послушай комнату и скачай минуту цифровой тишины.">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./src/main.ts"></script>
+</head>
+<body>
+  <main>
+    <section class="cover" aria-label="обложка">
+      <h1><span>silence.wav</span></h1>
+      <img class="print" src="./print.png" alt="звуки комнаты сходят на нет и возвращаются после паузы" width="2700" height="520" fetchpriority="high">
+      <div class="liner">
+        <p class="promise">чем громче включаешь,<br> тем тише вокруг</p>
+        <div class="about">
+          <p>за окном едут машины. сверху двигают стул. а тебе надо закончить работу.</p>
+          <p>silence.wav выключает звуки вокруг. телефона хватит на стол, бумбокса на всю квартиру.</p>
+        </div>
+        <div class="cost">
+          <p>цена тишины — акустическая зависимость. после паузы даже часы раздражают сильнее. чем чаще, дольше и громче слушаешь, тем дольше придётся отвыкать.</p>
+        </div>
+        <div class="entry interactive">
+          <a id="listen" href="#player"><span class="disc"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4 29 16 9 28Z"/></svg></span>послушать комнату</a>
+          <a id="silent" href="#player">без звука</a>
+        </div>
+        <p class="fiction">запись вымышленная. в демоверсии меняется только звук на сайте.</p>
+      </div>
+    </section>
+    <div id="player">
+      <section class="stage" aria-label="плеер">
+        <div id="view" role="group" aria-label="комната со столом у окна, часами на стене и дверью на кухню">
+          <img id="poster" src="./room.png" alt="комната из зелёных точек. слева у окна стол с ноутбуком, справа диван и книжные полки" width="1500" height="1043">
+          <canvas id="cloud" aria-label="трёхмерная комната, для поворота перетащи в сторону" hidden></canvas>
+          <canvas id="zone" aria-hidden="true"></canvas>
+          <div id="camera" role="group" aria-label="ракурс" hidden>
+            <button type="button" id="left" title="повернуть влево" aria-label="повернуть влево"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></svg></button>
+            <button type="button" id="right" title="повернуть вправо" aria-label="повернуть вправо"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+            <div class="scale">
+              <button type="button" id="far" aria-label="отдалить" title="отдалить"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+              <label class="visually-hidden" for="zoom">масштаб комнаты</label>
+              <input type="range" id="zoom" name="zoom" min="55" max="165" value="100" step="5">
+              <button type="button" id="near" aria-label="приблизить" title="приблизить"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+            </div>
+            <button type="button" id="home" title="исходный вид" aria-label="исходный вид"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/></svg></button>
+            <button type="button" id="expand" title="на весь экран" aria-label="на весь экран" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="open" d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><path class="close" d="M3 3l18 18M3 21 21 3"/></svg></button>
+          </div>
+        </div>
+        <div class="transport interactive">
+          <button type="button" id="play" aria-describedby="price demo">
+            <span class="disc"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="play" d="M9 4 29 16 9 28Z"/><path class="pause" d="M7 5h6v22H7zM19 5h6v22h-6z"/></svg></span>
+            <span id="action">послушать комнату</span>
+          </button>
+          <button type="button" id="mute">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z"/><path class="off" d="m16 9 6 6m0-6-6 6"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
+            <span id="output">без звука</span>
+          </button>
+          <canvas id="wave" role="img" aria-label="осциллограмма комнаты" hidden></canvas>
+        </div>
+        <div class="notice">
+          <p id="price" role="status">после паузы привычные звуки будут раздражать сильнее</p>
+          <p id="demo">в этой демоверсии меняется только звук комнаты на сайте</p>
+        </div>
+      </section>
+      <div class="deck interactive">
+        <fieldset>
+          <legend class="visually-hidden">устройство</legend>
+          <label><input type="radio" name="device" id="phone" value="phone"><span>телефон</span></label>
+          <span class="divider" aria-hidden="true">/</span>
+          <label><input type="radio" name="device" id="box" value="box" checked><span>бумбокс</span></label>
+        </fieldset>
+        <div class="volume">
+          <label for="volume">громкость тишины</label>
+          <div class="track">
+            <div class="rail" aria-hidden="true"><i></i></div>
+            <input id="volume" name="volume" type="range" min="0" max="100" step="1" value="65">
+          </div>
+        </div>
+        <div class="radius"><span id="radius-title">радиус при включении</span><span id="metres">3,4 м</span></div>
+      </div>
+      <div class="listening interactive">
+        <div id="scope">
+          <img id="still" width="720" height="128" src="./spectrum.png" alt="спектр первых двенадцати секунд комнаты до тишины">
+          <canvas id="spectrum" hidden role="img" aria-label="спектрограмма комнаты за последние двенадцать секунд, высокие частоты вверху"></canvas>
+          <div class="axis"><span id="past">0 с</span><span id="signal">спектрограмма комнаты</span><span id="now">12 с</span></div>
+        </div>
+        <p id="failure" role="status" hidden></p>
+        <div class="second">
+          <details id="sources"><summary>что слышно в комнате</summary><ul id="sounds"></ul></details>
+          <div id="comparison" hidden>
+            <button type="button" id="before" aria-pressed="false">как было</button>
+            <span class="divider" aria-hidden="true">/</span>
+            <button type="button" id="after" aria-pressed="false">после тишины</button>
+          </div>
+          <button type="button" id="reset" hidden>начать заново</button>
+        </div>
+      </div>
+    </div>
+    <section class="reverse" aria-labelledby="turn">
+      <h2 id="turn">а теперь попробуй<br> выключить</h2>
+      <div class="story">
+        <p>внутри тихо для всех. если тебя позовут ужинать, ты не услышишь. убрать шум улицы и оставить голос не получится.</p>
+        <p id="story">за работой легко забыть про холодильник на кухне. попробуй поставить тишину на паузу. слышно даже, как он выключается.</p>
+        <p>можно снова включить тишину. только в следующий раз отвыкать придётся дольше. сделай перерыв, и привычные звуки перестанут мешать.</p>
+        <a class="interactive" href="#player">вернуться к плееру</a>
+      </div>
+    </section>
+    <footer>
+      <div class="spec">
+        <h2>silence.wav</h2>
+        <span>01:00</span><span>моно</span><span>pcm 16 бит</span><span>44 100 гц</span><span>5 292 044 байта</span>
+      </div>
+      <div class="release">
+        <div>
+          <p>в файле одна минута цифровой тишины. шум вокруг тебя останется.</p>
+          <p class="save">если открылся плеер, выбери «поделиться», затем «сохранить в файлы».</p>
+        </div>
+        <a id="download" href="./silence.wav" download="silence.wav">скачать silence.wav
+          <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 2v22M5 13l11 11 11-11M2 29h28"/></svg>
+        </a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
